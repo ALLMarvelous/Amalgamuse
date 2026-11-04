@@ -4,7 +4,11 @@ using Amalgamuse.Utils;
 using HarmonyLib;
 using Il2Cpp;
 using Il2CppAssets.Scripts.Database;
+using Il2CppAssets.Scripts.PeroTools.Commons;
+using Il2CppAssets.Scripts.PeroTools.Nice.Datas;
 using Il2CppAssets.Scripts.PeroTools.Nice.Events;
+using Il2CppAssets.Scripts.PeroTools.Nice.Interface;
+using Il2CppAssets.Scripts.UI.Specials;
 using Logger = Amalgamuse.Utils.Logger;
 
 namespace Amalgamuse.Patches;
@@ -20,6 +24,24 @@ internal static class Elfins
         elfinId = Preferences.VisualElfinId;
         return elfinId != -1;
     }
+
+    internal static bool TrySwapInVisual(out int original)
+    {
+        original = -1;
+        if (!HasVisual(out var visual)) return false;
+
+        var variable = SelectedElfinVariable;
+        original = variable.GetResult<int>();
+        variable.SetResult(visual);
+        return true;
+    }
+
+    internal static void RestoreSelected(int original)
+    {
+        SelectedElfinVariable.SetResult(original);
+    }
+
+    private static IVariable SelectedElfinVariable => Singleton<DataManager>.instance["Account"]["SelectedElfinIndex"];
 }
 
 [HarmonyPatch(typeof(DBConfigElfin), nameof(DBConfigElfin.GetElfinInfoByIndex))]
@@ -89,14 +111,34 @@ internal static class HomeElfinShowControl_Patch
 [HarmonyPatch(typeof(OnActivate), nameof(OnActivate.OnEnable))]
 internal static class OnActivate_Patch
 {
-    private static void Prefix(OnActivate __instance, out bool __state)
+    private static void Prefix(OnActivate __instance, out (bool isElfinShow, bool swapped, int original) __state)
     {
-        __state = __instance.name == "ElfinShow";
-        if (__state) Elfins.HomeFlag.Enter();
+        var isElfinShow = __instance.name == "ElfinShow";
+        var original = -1;
+        var swapped = isElfinShow && Elfins.TrySwapInVisual(out original);
+        __state = (isElfinShow, swapped, original);
+
+        if (isElfinShow) Elfins.HomeFlag.Enter();
     }
 
-    private static void Postfix(bool __state)
+    private static void Postfix((bool isElfinShow, bool swapped, int original) __state)
     {
-        if (__state) Elfins.HomeFlag.Exit();
+        if (__state.isElfinShow) Elfins.HomeFlag.Exit();
+        if (__state.swapped) Elfins.RestoreSelected(__state.original);
+    }
+}
+
+[HarmonyPatch(typeof(DesElfinIfLessThanZero), nameof(DesElfinIfLessThanZero.OnEnable))]
+internal static class DesElfinIfLessThanZero_Patch
+{
+    private static void Prefix(out (bool swapped, int original) __state)
+    {
+        var swapped = Elfins.TrySwapInVisual(out var original);
+        __state = (swapped, original);
+    }
+
+    private static void Postfix((bool swapped, int original) __state)
+    {
+        if (__state.swapped) Elfins.RestoreSelected(__state.original);
     }
 }
