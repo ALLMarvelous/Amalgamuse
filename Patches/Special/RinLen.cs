@@ -1,8 +1,6 @@
-﻿using Amalgamuse.Utils;
+﻿using System.Reflection;
 using HarmonyLib;
 using Il2CppAssets.Scripts.GameCore.Managers;
-using Il2CppAssets.Scripts.PeroTools.Commons;
-using System.Reflection;
 
 namespace Amalgamuse.Patches.Special;
 
@@ -11,33 +9,35 @@ internal static class CheckIsRinLen_Patch
 {
     private static bool Prefix(ref bool __result)
     {
-        if (Preferences.CharacterId != 26) return true;
+        if (!ShouldForce()) return true;
 
         __result = true;
         return false;
     }
+
+    private static bool ShouldForce()
+    {
+        return ManagerSelection.ShouldForce(ManagerSelection.RinLen) || ManagerSelection.RinLenManagerActive;
+    }
 }
 
 [HarmonyPatch]
-public static class RinLenDoubleManager_Patch
+internal static class RinLenDoubleManager_Patch
 {
-    private static readonly Logger logger = new("RinLenDoubleManager_Patch");
-
-    static IEnumerable<MethodBase> TargetMethods()
+    private static IEnumerable<MethodBase> TargetMethods()
     {
         return AccessTools.GetDeclaredMethods(typeof(RinLenDoubleManager))
-                                .Where(m => !m.IsSpecialName && !m.IsConstructor);
+            .Where(m => !m.IsSpecialName && !m.IsConstructor && m.Name != nameof(RinLenDoubleManager.AutoPlay));
     }
 
-    private static void Prefix()
+    private static void Prefix(out bool __state)
     {
-        if (Preferences.CharacterId != 26) return;
-        Characters.isFlagged = true;
+        __state = ManagerSelection.VisualIs(ManagerSelection.RinLen);
+        if (__state) Characters.Flag.Enter();
     }
 
-    private static void Postfix()
+    private static void Postfix(bool __state)
     {
-        if (Preferences.CharacterId != 26) return;
-        Characters.isFlagged = false;
+        if (__state) Characters.Flag.Exit();
     }
 }

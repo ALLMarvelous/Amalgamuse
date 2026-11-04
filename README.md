@@ -1,64 +1,41 @@
 # Amalgamuse
 
-A cosmetic Muse Dash mod allowing you to select a character to appear as without switching abilities.
+A cosmetic Muse Dash mod that lets you appear as any character or elfin you own while keeping the abilities of the ones
+you actually have selected.
 
-This mod is still in early development, so some features you might expect (like an in-game UI) are not yet implemented. For now, you can only change your character by editing the `UserData/Amalgamuse.cfg` file.
+## Usage
 
-⚠️ Until a stable release, this mod is not recommended for online play, as there is a chance it could cause incorrect scores or gameplay by activating abilities for your selected visual character. Use at your own risk.
+- **Set Visual button:** On the character and elfin panels, a **SET VISUAL** button sits next to the game's own SELECT
+  button. Press it to use what's shown as your visual; press it again (or pick your equipped one) to go back to the
+  default.
+- **F6 menu:** Press **F6** anywhere to open the settings window. Pick a character, an elfin, and the Neon Egg form,
+  then press **Apply & Save**.
+- **Config file:** Settings are saved to `UserData/Amalgamuse.cfg`. The F6 menu shows each character's and elfin's ID if
+  you'd rather edit it by hand.
+
+Only characters and elfins you own can be used as visuals. Unowned ones are greyed out in the F6 menu, and an unowned ID
+in the config file is ignored.
+
+## Limitations
+
+- **Rin & Len visual:** Works on every character except Wisadel, Bloodheir, Thief and Taoist Buro, whose own battle
+  logic is part of their ability. On those, your real character's model is shown in battle instead. I don't want to
+  rewrite their ability scripts from scratch, so this is what I settled on. I genuinely do not believe anyone will ever
+  use these combinations anyway.
 
 ## Does it beat FavGirl?
 
-Yes! Amalgamuse was written from the ground up to be much more simplistic and efficient than FavGirl, and solves a handful of fundamental issues with it, including:
+Yes! Amalgamuse was written from the ground up to be much more simplistic and efficient than FavGirl, and solves a
+handful of fundamental issues with it, including:
 
 - Incompatibility with Neon Egg, Rin & Len, and Racer Rin
 - Incorrect victory screen for custom charts
 - Requiring a manual update for every new character release
 - A lot of bloat and unmaintainable code
 
-It also lets you select from all four of Neon Egg's appearances!
-
-## ID Table
-
-These are the internal IDs for each character and elfin. You can use these to set your character in the `Amalgamuse.cfg` file.
-| ID | Character | ID | Elfin |
-| :----- | :---------------------- | :----- | :----------- |
-| **0** | Bassist | **0** | Mio Sir |
-| **1** | Bad Girl | **1** | Angela |
-| **2** | Sleepwalker Girl | **2** | Thanatos |
-| **3** | Bunny Girl | **3** | Rabot-233 |
-| **4** | Pilot | **4** | Little Nurse |
-| **5** | Idol | **5** | Little Witch |
-| **6** | Zombie Girl | **6** | Dragon Girl |
-| **7** | Joker | **7** | Lilith |
-| **8** | Violonist | **8** | Dr. Paige |
-| **9** | Maid | **9** | Silencer |
-| **10** | Magical Girl | **10** | Neon Egg |
-| **11** | Little Devil | **11** | BetaGo |
-| **12** | The Girl In Black | | |
-| **13** | Christmas Gift | | |
-| **14** | Sailor Suit | | |
-| **15** | Navigator | | |
-| **16** | Game streamer | | |
-| **17** | Part-Time Warrior | | |
-| **18** | Red-white Miko | | |
-| **19** | Rebirth Girl | | |
-| **20** | Sister | | |
-| **21** | Black-white Magician | | |
-| **22** | Leader of Rhodes Island | | |
-| **23** | Boxer | | |
-| **24** | Exorcist Master | | |
-| **25** | Virtual Singer | | |
-| **26** | Virtual Singers | | |
-| **27** | Racer Rin | | |
-| **28** | Mechanical Ballerina | | |
-| **29** | Sarkaz Mercenary | | |
-| **30** | Divine Gear | | |
-| **31** | Nocturne Bloodheir | | |
-| **32** | Flametide Pirate | | |
-| **33** | Diver | | |
-| **34** | Umarija | | |
-| **35** | Ghost | | |
+Amalgamuse cannot run alongside FavGirl; if both are installed, Amalgamuse disables itself.
 
 ## Disclaimer
 
-This repository and its contributors maintain no affiliation with Muse Dash, PeroPeroGames (peropero Ltd.), hasuhasu, or any associated entities.
+This repository and its contributors maintain no affiliation with Muse Dash, PeroPeroGames (peropero Ltd.), hasuhasu, or
+any associated entities.

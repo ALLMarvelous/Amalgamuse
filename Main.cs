@@ -1,6 +1,6 @@
-﻿using Il2CppInterop.Runtime.Injection;
+﻿using System.Reflection;
+using Il2CppInterop.Runtime.Injection;
 using MelonLoader;
-using System.Reflection;
 using UnityEngine;
 using Logger = Amalgamuse.Utils.Logger;
 using Main = Amalgamuse.Main;
@@ -17,16 +17,15 @@ namespace Amalgamuse;
 public class Main : MelonMod
 {
     public const string MelonName = "Amalgamuse";
-    public const string MelonVersion = "0.0.3";
+    public const string MelonVersion = "1.0.0";
     public const string MelonAuthor = "MARVELOUS";
 
     private readonly Logger logger = new("Amalgamuse");
-    private bool isConflict = false;
+    private bool isConflict;
 
     public override void OnInitializeMelon()
     {
-        foreach (MelonMod melon in RegisteredMelons)
-        {
+        foreach (var melon in RegisteredMelons)
             if (melon.Info.Name == "FavGirl")
             {
                 logger.Error("Conflict! Amalgamuse cannot run alongside FavGirl. Disabling all patches!");
@@ -35,7 +34,6 @@ public class Main : MelonMod
 
                 return;
             }
-        }
     }
 
     public override void OnLateInitializeMelon()

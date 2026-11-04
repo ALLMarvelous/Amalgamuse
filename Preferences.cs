@@ -7,6 +7,17 @@ namespace Amalgamuse;
 
 internal static class Preferences
 {
+    internal static bool IsInitialized;
+
+    private static MelonPreferences_Category? category;
+    private static MelonPreferences_Entry<int>? characterId;
+    private static MelonPreferences_Entry<int>? elfinId;
+    private static MelonPreferences_Entry<int>? eggId;
+    private static MelonPreferences_Entry<bool>? sleepyEffect;
+    private static MelonPreferences_Entry<bool>? debug;
+
+    private static readonly Logger logger = new("Preferences");
+
     internal static int CharacterId
     {
         get
@@ -73,6 +84,42 @@ internal static class Preferences
         }
     }
 
+    internal static bool SleepyEffect
+    {
+        get
+        {
+            if (sleepyEffect is null) throw new Exception("Preferences not initialized!");
+            return sleepyEffect.Value;
+        }
+        set
+        {
+            if (sleepyEffect is null) throw new Exception("Preferences not initialized!");
+
+            sleepyEffect.Value = value;
+            category?.SaveToFile();
+        }
+    }
+
+    internal static int VisualCharacterId
+    {
+        get
+        {
+            if (!IsInitialized) return -1;
+            var id = CharacterId;
+            return id != -1 && Ownership.OwnsCharacter(id) ? id : -1;
+        }
+    }
+
+    internal static int VisualElfinId
+    {
+        get
+        {
+            if (!IsInitialized) return -1;
+            var id = ElfinId;
+            return id != -1 && Ownership.OwnsElfin(id) ? id : -1;
+        }
+    }
+
     public static bool Debug
     {
         get
@@ -82,19 +129,8 @@ internal static class Preferences
         }
     }
 
-    internal static bool IsInitialized = false;
-
-    private static MelonPreferences_Category? category;
-    private static MelonPreferences_Entry<int>? characterId;
-    private static MelonPreferences_Entry<int>? elfinId;
-    private static MelonPreferences_Entry<int>? eggId;
-    private static MelonPreferences_Entry<bool>? debug;
-
-    private static readonly Logger logger = new("Preferences");
-
     internal static void Initialize()
     {
-
         category = MelonPreferences.CreateCategory("Amalgamuse", "Amalgamuse Preferences");
         category.SetFilePath("UserData/Amalgamuse.cfg");
 
@@ -105,7 +141,12 @@ internal static class Preferences
         elfinId.Description = "The internal ID of the elfin to display. See README for ID table.";
 
         eggId = category.CreateEntry("EggId", 3, "Neon Egg ID");
-        eggId.Description = "When using Neon Egg, which sprite should be used? 0: R6, 1: Saya, 2: Lin, 3: Neon Egg";
+        eggId.Description =
+            "Which form Neon Egg appears as when it hatches during fever (cosmetic only; the real form is still random). 0: R6, 1: Saya, 2: Lin, 3: Default (show the form actually rolled)";
+
+        sleepyEffect = category.CreateEntry("SleepyEffect", true, "Sleepy Effect");
+        sleepyEffect.Description =
+            "Show Sleepwalker Rin's Zzz effect above the displayed character when using Sleepwalker Rin's ability.";
 
         debug = category.CreateEntry("Debug", false, "Debug");
         debug.Description = "Enable debug logs. These will spam your console and lag your game.";
@@ -113,7 +154,7 @@ internal static class Preferences
         category.LoadFromFile();
         category.SaveToFile();
 
-        (bool validCharacter, bool validElfin, bool validEgg) = Validate();
+        var (validCharacter, validElfin, validEgg) = Validate();
 
         if (!validCharacter)
         {
@@ -142,10 +183,16 @@ internal static class Preferences
         logger.Success("Initialized preferences!");
     }
 
-    private static (bool validCharacter, bool validElfin, bool validEgg) Validate() =>
-        (ValidateCharacter(), ValidateElfin(), ValidateEgg());
+    private static (bool validCharacter, bool validElfin, bool validEgg) Validate()
+    {
+        return (ValidateCharacter(), ValidateElfin(), ValidateEgg());
+    }
 
-    private static bool ValidateCharacter() => ValidateCharacter(CharacterId);
+    private static bool ValidateCharacter()
+    {
+        return ValidateCharacter(CharacterId);
+    }
+
     private static bool ValidateCharacter(int id)
     {
         var config = Singleton<ConfigManager>.instance;
@@ -154,7 +201,11 @@ internal static class Preferences
         return id == -1 || (id >= 0 && config.GetConfigStringValue("character", id, "cosName") != null);
     }
 
-    private static bool ValidateElfin() => ValidateElfin(ElfinId);
+    private static bool ValidateElfin()
+    {
+        return ValidateElfin(ElfinId);
+    }
+
     private static bool ValidateElfin(int id)
     {
         var config = Singleton<ConfigManager>.instance;
@@ -163,7 +214,13 @@ internal static class Preferences
         return id == -1 || (id >= 0 && config.GetConfigStringValue("elfin", id, "name") != null);
     }
 
-    private static bool ValidateEgg() => ValidateEgg(EggId);
-    private static bool ValidateEgg(int id) =>
-        new[] { 0, 1, 2, 3 }.Contains(id);
+    private static bool ValidateEgg()
+    {
+        return ValidateEgg(EggId);
+    }
+
+    private static bool ValidateEgg(int id)
+    {
+        return new[] { 0, 1, 2, 3 }.Contains(id);
+    }
 }
